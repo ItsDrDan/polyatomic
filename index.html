@@ -1293,15 +1293,27 @@ function check() {
 function choose(i) {
   const q = state.q; if (state.done) return;
   const c = q.choices[i], btn = document.querySelector(`#choices [data-choice="${i}"]`);
-  const res = q.checkChoice(c);
+  const res = q.checkChoice(c); if (c && typeof c.q === 'number') res.pick = CHARGES.indexOf(c.q);
   if (res.ok) btn.classList.add('right'); else { btn.classList.add('wrong'); btn.disabled = true; }
   grade(res);
 }
-function ddLog(ok, slip) {
+/* Question codes for the class report: item = mode + ion (stable), outcome bucket or fixed-choice pick. */
+const qSlug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+function qver(stem, choices) { let h = 2166136261 >>> 0; const t = String(stem) + '|' + choices.join('|'); for (const ch of t) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); }
+// pick buckets: 0 right first try · 1 wrong · 2 capital letters or spelling only · 3 gave up / shown
+const qBucket = (ok, slip) => (ok ? 0 : slip === 'gave-up' ? 3 : (slip === 'symbol-case' || slip === 'spelling') ? 2 : 1);
+function qItem(q, ok, slip, pick) {
+  try {
+    if (q.mode === 'charge') return { item: 'charge.' + qSlug(q.ion.name), pick, key: CHARGES.indexOf(chargeOf(q.ion)), ver: qver(q.ion.name + ' ' + baseOf(q.ion), CHARGES.map(chargeTxt)) };
+    const item = q.mode === 'family' ? 'family.' + (q.kind === 'formula' ? 'f.' : 'n.') + qSlug(q.ion.name) : q.mode + '.' + qSlug(q.ion.name);
+    return { item: item.slice(0, 40), pick: qBucket(ok, slip), key: 0, ver: 'out1' };
+  } catch (e) { return {}; }
+}
+function ddLog(ok, slip, pick) {
   try {
     if (state.logged || !window.ddTrack) return; state.logged = true;
     const q = state.q;
-    window.ddTrack({ game: 'polyatomic', course: state.course, mode: state.quiz ? 'Skill Check Prep' : (MODES[q.mode].stat || MODES[q.mode].label), topic: (MODES[q.mode].statShort || MODES[q.mode].short) + ' · ' + q.ion.name, correct: !!ok, tries: ok ? '' : 'slip:' + (slip || 'other'), slip: ok ? '' : (slip || 'other') });
+    window.ddTrack({ game: 'polyatomic', course: state.course, mode: state.quiz ? 'Skill Check Prep' : (MODES[q.mode].stat || MODES[q.mode].label), topic: (MODES[q.mode].statShort || MODES[q.mode].short) + ' · ' + q.ion.name, correct: !!ok, tries: ok ? '' : 'slip:' + (slip || 'other'), slip: ok ? '' : (slip || 'other'), ...qItem(q, ok, slip, pick) });
   } catch (e) {}
 }
 function bump(mode, ok) { const s = P.mode[mode] || (P.mode[mode] = { c: 0, a: 0 }); s.a++; if (ok) s.c++; }
@@ -1312,7 +1324,7 @@ function partsHTML(res) {
 }
 function grade(res) {
   const q = state.q, first = state.tries === 0, ok = res.ok, slip = res.slip; state.tries++;
-  if (first) { ddLog(ok, slip); P.tried++; bump(q.mode, ok); if (state.quiz) state.quiz.results.push({ mode: q.mode, ion: q.ion, ok, slip }); }
+  if (first) { ddLog(ok, slip, res.pick); P.tried++; bump(q.mode, ok); if (state.quiz) state.quiz.results.push({ mode: q.mode, ion: q.ion, ok, slip }); }
   if (ok) {
     state.done = true;
     let xp = 10; if (first) xp += 5; if (!state.helped) xp += 5;
@@ -1638,7 +1650,7 @@ function renderOT(focusInput) {
   const inp = $('otIn');
   if (inp) { inp.addEventListener('input', e => { if (e.isComposing) return; const v = inp.value, atEnd = inp.selectionStart === v.length; if (atEnd) { const f = liveFormat(v); if (f !== v) inp.value = f; } }); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); otCheckTyped(); } }); if (focusInput && (!coarse() || focusInput === 'keep')) { try { inp.focus({ preventScroll: true }); } catch (e) {} } }
 }
-function otLog(topic, ok, slip) { try { if (window.ddTrack) window.ddTrack({ game: 'polyatomic', course: state.course, mode: 'Oxyanion Table', topic, correct: !!ok, tries: ok ? '' : 'slip:' + (slip || 'other'), slip: ok ? '' : (slip || 'other') }); } catch (e) {} }
+function otLog(topic, ok, slip, item) { try { if (window.ddTrack) window.ddTrack({ game: 'polyatomic', course: state.course, mode: 'Oxyanion Table', topic, correct: !!ok, tries: ok ? '' : 'slip:' + (slip || 'other'), slip: ok ? '' : (slip || 'other'), item: String(item || '').slice(0, 40), pick: qBucket(ok, slip), key: 0, ver: 'out1' }); } catch (e) {} }
 function otCellRight(ion, viaHelp) {
   const T = state.q.ot, c = T.cells[ion.name]; c.done = true; if (viaHelp) c.helped = true;
   const first = c.miss === 0 && !c.helped;
@@ -1653,7 +1665,7 @@ function otCellRight(ion, viaHelp) {
 function otFinish() {
   const T = state.q.ot; state.done = true;
   const bonus = T.sub === 'type' ? 10 : 5; P.xp += bonus;
-  if (T.sub === 'tiles') otLog('Oxyanion Table · tiles', T.mistakes === 0, T.mistakes ? 'tile-misplaced' : '');
+  if (T.sub === 'tiles') otLog('Oxyanion Table · tiles', T.mistakes === 0, T.mistakes ? 'tile-misplaced' : '', 'table.tiles');
   T.fbKind = 'good'; T.fb = `<b>Table complete!</b> <span class="xp-pop">+${bonus} XP</span> ${T.firstTry} of 12 right on the first try.${T.sub === 'tiles' ? ' Next, try <b>Type it</b>.' : ''}<div class="sol">${tip(OT_RECAP)}</div>`;
   $('nextBtn').hidden = false; $('nextBtn').innerHTML = 'New table ' + ico('arrow');
 }
@@ -1662,7 +1674,7 @@ function otCheckTyped() {
   const raw = inp.value; if (!raw.trim()) { T.fbKind = 'info'; T.fb = 'Type an answer first.'; renderOT('keep'); return; }
   const ion = byName(T.sel), c = T.cells[ion.name], firstTry = c.tries === 0; c.tries++;
   const r = otGrade(raw, ion, c.miss + 1);
-  if (firstTry) { P.tried++; bump('table', r.ok); otLog('Oxyanion Table · ' + ion.name, r.ok, r.slip); }
+  if (firstTry) { P.tried++; bump('table', r.ok); otLog('Oxyanion Table · ' + ion.name, r.ok, r.slip, 'table.' + qSlug(ion.name)); }
   if (r.ok) { T.fbKind = 'good'; T.fb = `✓ ${otPat(ion).el}: ${chemHTML(ion)} is <b>${ion.name}</b>.`; otCellRight(ion); }
   else { c.miss++; if (c.miss >= 2) T.showKey = true; if (firstTry) P.streak = 0; T.fbKind = 'bad'; T.fb = `<b>Not quite.</b>${partsHTML(r)} ${r.note || 'Check it and try again.'}${c.miss >= 2 ? ' <br>Stuck? Tap <b>Show answer</b> for this cell.' : ''}`; save(); renderStats(); }
   renderOT('keep');
@@ -1692,7 +1704,7 @@ const _otSol = showSolution;
 showSolution = function () {
   const q = state.q; if (!q || q.mode !== 'table') return _otSol();
   if (state.done) return; const T = q.ot; T.showKey = true;
-  if (T.sub === 'type') { const ion = byName(T.sel); if (T.cells[ion.name].tries === 0) { T.cells[ion.name].tries++; P.tried++; bump('table', false); otLog('Oxyanion Table · ' + ion.name, false, 'gave-up'); P.streak = 0; } T.fbKind = 'info'; T.fb = `<b>Answer:</b> ${otPat(ion).el} → ${chemHTML(ion)}, ${ion.name}. ${tip('Professor Tip: ' + (COLUMN_TIP[otPat(ion).el] || ''))}`; otCellRight(ion, true); }
+  if (T.sub === 'type') { const ion = byName(T.sel); if (T.cells[ion.name].tries === 0) { T.cells[ion.name].tries++; P.tried++; bump('table', false); otLog('Oxyanion Table · ' + ion.name, false, 'gave-up', 'table.' + qSlug(ion.name)); P.streak = 0; } T.fbKind = 'info'; T.fb = `<b>Answer:</b> ${otPat(ion).el} → ${chemHTML(ion)}, ${ion.name}. ${tip('Professor Tip: ' + (COLUMN_TIP[otPat(ion).el] || ''))}`; otCellRight(ion, true); }
   else { const ion = OT_IONS.find(i => !T.cells[i.name].done), k = T.tiles.findIndex(t => !t.used && otFits(t.key, ion)); T.tiles[k].used = true; T.tsel = null; T.mistakes++; T.fbKind = 'info'; T.fb = `<b>Placed for you:</b> ${otPat(ion).el} + ${otTileHTML(T.tiles[k].key)} = ${chemHTML(ion)}, ${ion.name}.`; otCellRight(ion, true); }
   renderOT(true);
 };
