@@ -44,6 +44,7 @@ html.dd-embedded .topbar{position:relative}
 .lede{margin:0;color:var(--muted)}
 details.howto{margin:4px 0 12px;font-size:.95rem;color:var(--muted)}details.howto summary{cursor:pointer;font-family:var(--font);font-weight:800;color:var(--accent-d);display:inline-block;padding:4px 0}
 details.howto ul{margin:6px 0 0;padding-left:20px}
+.howto-row{display:flex;align-items:flex-start;gap:10px;margin:4px 0 12px}.howto-row>details.howto{flex:1;min-width:0;margin:0}.howto-row>#tourSlot{flex:none}
 
 /* mode tiles */
 .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -312,6 +313,7 @@ input.ce-src{display:none!important}
 <script src="https://itsdrdan.github.io/games/track.js" defer></script>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/tour.v1.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <!-- Canvas: grow the iframe to fit the game (no inner scrollbar). Idea: Rob Gilley -->
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <style>
@@ -402,12 +404,12 @@ details.section>summary small{color:#7a6a8a}
 
 <div class="wrap">
  <section class="intro"><img class="intro-logo" src="assets/logo-256.webp" width="96" height="96" alt="Polyatomic Posse logo: Sully the ion cluster in a cowboy hat" onerror="this.hidden=true"><div><p class="eyebrow" id="eyebrow">CHEM 1A · Green Sheet polyatomic ions</p><h1>Polyatomic Posse</h1><p class="lede">Learn every Green Sheet ion: its name, formula and charge.</p></div></section>
- <details class="howto"><summary>How to play</summary><ul>
+ <div class="howto-row"><details class="howto"><summary>How to play</summary><ul>
   <li>Pick a game below. Every question has <b>Hint</b>, <b>Step by step</b> and <b>Show answer</b>.</li>
   <li>Type formulas the easy way: <b>SO4^2-</b>, <b>SO42-</b> or <b>SO4-2</b> all become SO₄²⁻. Numbers after a letter turn into subscripts, and <b>^</b> or a + or − at the end makes the charge.</li>
   <li>Element symbols are case-sensitive: <b>Cl</b>, not CL or cl. Names are not.</li>
   <li>Decks don’t repeat an ion until you’ve seen every ion in the set.</li>
- </ul></details>
+ </ul></details><div id="tourSlot"></div></div>
 
  <section class="chooser" aria-label="Choose a game">
   <div class="modes" id="modes"></div>
@@ -1484,6 +1486,18 @@ function init() {
   bind(); renderPeriodicTable(); setCourse(c); paintIcons();
   // deep link: ?mode=family|table|n2f|f2n|charge opens that mode card (both courses); ?mode=family&builder=1 makes every question an Ion Builder
   try { const p = new URLSearchParams(location.search), m = (p.get('mode') || '').toLowerCase(); if (MODES[m]) { if (m === 'family' && p.get('builder') === '1') ibForce = true; pickMode(m); } } catch (e) {}
+  /* first-time tour (games/brand/tour.v1.js): once per device for a new student; never over a ?mode= deep link (textbook boxes, Demo Library); 🧭 Tour replays it */
+  if (window.ddTour) ddTour.init({ id: 'polyatomic', button: '#tourSlot',
+    isNew: () => !['3A', '1A'].some(k => PALL[k] && (PALL[k].tried || PALL[k].xp)),
+    auto: () => { try { const p = new URLSearchParams(location.search); return !p.get('mode') && !p.get('builder'); } catch (e) { return true; } },
+    steps:()=>[
+      ['#course', 'Pick your class first: <b>CHEM 3A</b> or <b>CHEM 1A</b>. Each class saves its own progress.'],
+      ['#sheetBtn', 'The book button opens the <b>Green Sheet</b>: every ion on one list. Look any time.'],
+      ['#modes', 'Pick a game here. New? Start with <b>Write the Formula</b> or <b>Name the Ion</b>.'],
+      ['#setWrap', 'Pick which ions to practice. <b>All ions</b> mixes them all.'],
+      ['#skillCard', '<b>Skill Check Prep</b>: 10 mixed questions, then a study plan. Try it when you feel ready.'],
+      ['#play', 'Your question shows up here. Stuck? Tap <b>Hint</b>, <b>Step by step</b>, or <b>Show answer</b>.'],
+      ['#videoSection', '<b>Learn with Dr. Dan</b>: short videos picked for the question you are on.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length}) });
   // icons.js loads with defer; paint again once it is ready
   window.addEventListener('load', () => { paintIcons(); renderChooser(); });
 }
