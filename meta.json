@@ -26,5 +26,12 @@
     "T43 method",
     "videos"
   ],
-  "status": "working"
+  "status": "working",
+  "provides": [
+    {
+      "what": "Ion Builder and Oxyanion Table",
+      "where": "index.html",
+      "use": "Copy the code from index.html (search for \"Ion Builder\")"
+    }
+  ]
 }
