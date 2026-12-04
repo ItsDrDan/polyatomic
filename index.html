@@ -313,7 +313,7 @@ input.ce-src{display:none!important}
 <script src="https://itsdrdan.github.io/games/track.js" defer></script>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
-<script src="https://itsdrdan.github.io/games/brand/tour.v1.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
+<script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <!-- Canvas: grow the iframe to fit the game (no inner scrollbar). Idea: Rob Gilley -->
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <style>
@@ -1498,7 +1498,7 @@ function init() {
   bind(); renderPeriodicTable(); setCourse(c); paintIcons();
   // deep link: ?mode=family|table|n2f|f2n|charge opens that mode card (both courses); ?mode=family&builder=1 makes every question an Ion Builder
   try { const p = new URLSearchParams(location.search), m = (p.get('mode') || '').toLowerCase(); if (MODES[m]) { if (m === 'family' && p.get('builder') === '1') ibForce = true; pickMode(m); } } catch (e) {}
-  /* first-time tour (games/brand/tour.v1.js): once per device for a new student; never over a ?mode= deep link (textbook boxes, Demo Library); 🧭 Tour replays it */
+  /* first-time tour (games/brand/tour.v2.js): once per device for a new student; never over a ?mode= deep link (textbook boxes, Demo Library); 🧭 Tour replays it */
   if (window.ddTour) ddTour.init({ id: 'polyatomic', button: '#tourSlot',
     isNew: () => !['3A', '1A'].some(k => PALL[k] && (PALL[k].tried || PALL[k].xp)),
     auto: () => { try { const p = new URLSearchParams(location.search); return !p.get('mode') && !p.get('builder'); } catch (e) { return true; } },
@@ -1506,9 +1506,9 @@ function init() {
       ['#course', 'Pick your class first: <b>CHEM 3A</b> or <b>CHEM 1A</b>. Each class saves its own progress.'],
       ['#sheetBtn', 'The book button opens the <b>Green Sheet</b>: every ion on one list. Look any time.'],
       ['#modes', 'Pick a game here. New? Start with <b>Write the Formula</b> or <b>Name the Ion</b>.'],
-      ['#setWrap', 'Pick which ions to practice. <b>All ions</b> mixes them all.'],
       ['#skillCard', '<b>Skill Check Prep</b>: 10 mixed questions, then a study plan. Try it when you feel ready.'],
-      ['#play', 'Your question shows up here. Stuck? Tap <b>Hint</b>, <b>Step by step</b>, or <b>Show answer</b>.'],
+      ['#emptyBox', 'Your question shows up here once you pick a game above.'],
+      ['#play .actions', 'Stuck? Tap <b>Hint</b>' + ($('guideBtn') && !$('guideBtn').hidden ? ', <b>Step by step</b>,' : '') + ' or <b>Show answer</b>.'],
       ['#videoSection', '<b>Learn with Dr. Dan</b>: short videos picked for the question you are on.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length}) });
   // icons.js loads with defer; paint again once it is ready
   window.addEventListener('load', () => { paintIcons(); renderChooser(); });
