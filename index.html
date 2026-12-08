@@ -1421,12 +1421,12 @@ function showReport() {
   $('quizAgain').onclick = () => { startQuiz(); scrollToPlay(); };
   if ($('practiceMissed')) $('practiceMissed').onclick = () => { state.mode = 'n2f'; state.review = missedSheet; state.decks = {}; renderChooser(); newQuestion(true); scrollToPlay(); };
   if ($('practiceFamily')) $('practiceFamily').onclick = () => pickMode('family');
-  if (score >= 8) confetti();
+  if (score >= 8) (window.ddParty&&ddParty.big(),confetti());
 }
 
 /* ---------- achievements, toasts, confetti ---------- */
 function checkAch() {
-  ACH.forEach(a => { if (!P.ach[a[0]] && a[4](P)) { P.ach[a[0]] = Date.now(); sullyMood('victory', 4000); toast(achImg(a[0]), 'Achievement unlocked!', a[1]); confetti(); } });
+  ACH.forEach(a => { if (!P.ach[a[0]] && a[4](P)) { P.ach[a[0]] = Date.now(); sullyMood('victory', 4000); toast(achImg(a[0]), 'Achievement unlocked!', a[1]); (window.ddParty&&ddParty.big(),confetti()); } });
   const r = rankOf(P.xp); if (P.rankSeen !== r.name) { if (P.rankSeen) { sullyMood('victory', 4000); toast('medal', 'New rank!', r.name); } P.rankSeen = r.name; }
   save(); renderStats();
 }
