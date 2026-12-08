@@ -1358,7 +1358,9 @@ function showSolution() {
   setFeedback('info', `<b>Answer: ${q.answer}</b><div class="sol">${q.solution}</div>`); finishQuestion();
 }
 function scrollToQuestion() {
-  const el = $('play'), r = el.getBoundingClientRect();
+  const el = $('play');
+  if (window.ddView) { ddView.toQuestion(el); return; }   /* shared helper: also works inside Canvas (frame-relative checks below never fire there) */
+  const r = el.getBoundingClientRect();
   const embedded = document.documentElement.classList.contains('dd-embedded');
   if (embedded || r.top < 0 || r.top > innerHeight * 0.35) { try { el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); } }
 }
