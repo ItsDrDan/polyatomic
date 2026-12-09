@@ -26,6 +26,7 @@
     "T43 method",
     "videos"
   ],
+  "version": "1.1",
   "status": "working",
   "provides": [
     {

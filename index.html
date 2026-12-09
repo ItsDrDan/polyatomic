@@ -314,6 +314,7 @@ input.ce-src{display:none!important}
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
+<script src="https://itsdrdan.github.io/games/brand/mathfmt.v1.js"></script><!-- OpenStax-style equations (ddMath): display only -->
 <!-- Canvas: grow the iframe to fit the game (no inner scrollbar). Idea: Rob Gilley -->
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
@@ -1157,6 +1158,11 @@ MODES.table = { label: 'Oxyanion Table', short: 'Oxyanion Table', blurb: 'Fill i
 const $ = id => document.getElementById(id);
 const BADGE = n => `https://itsdrdan.github.io/games/brand/badges/${n}.webp`;
 const ico = n => (window.ddIcon ? window.ddIcon(n) : '');
+/* OpenStax-style equations (games/brand/mathfmt.v1.js): a chemical equation that ends a sentence in feedback, hints or
+   step-by-step (H₂O + H⁺ → H₃O⁺, CO₃²⁻ → HCO₃⁻) sits on its own centered line. No variables in this game.
+   Display only: grading never reads this output. tools/check-mathfmt.js runs the same transform on every ion and mode. */
+const MF = window.ddMath ? window.ddMath.config({ vars: [], chem: true }) : null;
+const mfDisp = h => (MF && h ? MF.disp(h) : h);
 const STORE = 'ddPolyatomicPosse.v1';
 const EYEBROW = { '3A': 'CHEM 3A · Green Sheet polyatomic ions', '1A': 'CHEM 1A · Green Sheet polyatomic ions' };
 const RANKS = [[0, 'Ion Intern'], [60, 'Charge Chaser'], [150, 'Oxyanion Apprentice'], [300, 'Suffix Specialist'], [500, 'Polyatomic Pro'], [800, 'Posse Leader'], [1200, 'Green Sheet Legend']];
@@ -1351,7 +1357,7 @@ function finishQuestion() {
   $('nextBtn').innerHTML = (state.quiz && state.quiz.i === state.quiz.plan.length - 1 ? 'See my results ' : 'Next question ') + ico('arrow');
   if (!coarse()) { try { $('nextBtn').focus({ preventScroll: true }); } catch (e) {} }
 }
-function setFeedback(kind, html) { const f = $('feedback'); f.className = 'feedback ' + kind; f.innerHTML = html; sullyMood(SULLY_MOOD[kind] || 'idle'); }
+function setFeedback(kind, html) { const f = $('feedback'); f.className = 'feedback ' + kind; f.innerHTML = mfDisp(html); sullyMood(SULLY_MOOD[kind] || 'idle'); }
 function showSolution() {
   const q = state.q; if (!q || state.done) return;
   if (!state.logged) { ddLog(false, 'gave-up'); P.tried++; bump(q.mode, false); P.streak = 0; if (state.quiz) state.quiz.results.push({ mode: q.mode, ion: q.ion, ok: false, slip: 'gave-up' }); }
@@ -1382,8 +1388,8 @@ function renderGuide() {
   $('guide').innerHTML = q.steps.map((s, i) => {
     const cls = i < q._g.at ? 'done' : i === q._g.at ? 'current' : 'later', right = s.choices ? s.choices.find(c => c.ok) : null;
     let body = '';
-    if (!s.final && i < q._g.at) body = `<div class="gwhy"><b>${right.html}</b>${s.why ? '. ' + s.why : ''}</div>`;
-    else if (!s.final && i === q._g.at) body = `<div class="gchoices">${s.choices.map((c, k) => `<button type="button" class="choice" data-g="${i}" data-k="${k}">${c.html}</button>`).join('')}</div>${q._g.msg[i] ? `<div class="gwhy bad">${q._g.msg[i]}</div>` : ''}`;
+    if (!s.final && i < q._g.at) body = `<div class="gwhy">${mfDisp(`<b>${right.html}</b>${s.why ? '. ' + s.why : ''}`)}</div>`;
+    else if (!s.final && i === q._g.at) body = `<div class="gchoices">${s.choices.map((c, k) => `<button type="button" class="choice" data-g="${i}" data-k="${k}">${c.html}</button>`).join('')}</div>${q._g.msg[i] ? `<div class="gwhy bad">${mfDisp(q._g.msg[i])}</div>` : ''}`;
     return `<div class="gstep ${cls}"><div class="gnum">Step ${i + 1} of ${q.steps.length}</div><div class="gask">${s.ask}</div>${body}</div>`;
   }).join('');
 }
@@ -1486,7 +1492,7 @@ function bind() {
   $('answer').addEventListener('input', onType);
   $('answer').addEventListener('blur', () => { const q = state.q; if (q && q.kind === 'formula' && !state.done) { const inp = $('answer'); inp.value = liveFormat(inp.value); updateReadback(); } });
   $('answer').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); state.done ? next() : check(); } });
-  $('hintBtn').onclick = () => { if (!state.q) return; state.helped = true; sullyMood('thinking'); const h = $('hintBox'); h.hidden = false; h.innerHTML = tip(state.q.hint.startsWith('Professor Tip') ? state.q.hint : 'Professor Tip: ' + state.q.hint); };
+  $('hintBtn').onclick = () => { if (!state.q) return; state.helped = true; sullyMood('thinking'); const h = $('hintBox'); h.hidden = false; h.innerHTML = tip(mfDisp(state.q.hint.startsWith('Professor Tip') ? state.q.hint : 'Professor Tip: ' + state.q.hint)); /* format inside the tip span: ddMath does not center a line inside a wrapping tag */ };
   $('guideBtn').onclick = () => { state.guideOn = $('guideBtn').getAttribute('aria-pressed') !== 'true'; if (state.guideOn) state.helped = true; setGuide(state.guideOn); };
   $('solBtn').onclick = showSolution;
   const openSheet = () => { renderSheet(); try { $('sheetDialog').showModal(); } catch (e) { $('sheetDialog').setAttribute('open', ''); } };
