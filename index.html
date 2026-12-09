@@ -238,7 +238,7 @@ html.dd-embedded{scroll-padding-top:8px}
 @media (max-width:620px){.ib-read{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}.ib-read b{overflow-wrap:anywhere}}
 
 /* ---------- Oxyanion Table mode ---------- */
-.modes{grid-template-columns:repeat(5,minmax(0,1fr))}
+.modes{grid-template-columns:repeat(4,minmax(0,1fr))} /* Oxyanion Table sits in its own Learn row (button standard 2026-12-08) */
 @media(max-width:760px){.modes{grid-template-columns:1fr 1fr}.modes .mode:last-child:nth-child(odd){grid-column:1/-1}}
 .ot-lab{margin:6px 0 14px}
 /* smart formula editor */
@@ -376,13 +376,16 @@ main.panel::before{content:'';position:absolute;left:0;right:0;top:0;height:7px;
 .equation{background:linear-gradient(135deg,#efe8fd,#fde7ec);color:#3d2a6b;border:1px solid #e7dbf7}
 .empty{border-color:#e4d5ef;background:#fffafd}
 .answer input{border-color:#ddd0ea}.answer input:focus{border-color:var(--accent);box-shadow:0 0 0 4px #6a4fd822}
-.btn.primary{background:linear-gradient(135deg,#7b5ce3,#c45c9b);border-color:transparent;box-shadow:0 4px 12px #7b5ce344}.btn.primary:hover{background:linear-gradient(135deg,#6a4ad6,#b44c8b)}
-#hintBtn{background:var(--p-sun);border-color:var(--p-sun-l);color:var(--p-sun-i)}
-#guideBtn{background:var(--p-lav);border-color:var(--p-lav-l);color:var(--p-lav-i)}#guideBtn[aria-pressed="true"]{background:#dccff9}
-#solBtn{background:var(--p-rose);border-color:var(--p-rose-l);color:var(--p-rose-i)}
-#videoBtn{background:var(--p-sky);border-color:var(--p-sky-l);color:var(--p-sky-i)}
+/* button standard (2026-12-08): one filled .dd-btn (Check, then Next question under the explanation); Hint/Show answer soft; Step by step, Video, Skip quiet (colors from itsdrdan.css) */
+.btn.primary{border-color:transparent}
+#guideBtn[aria-pressed="true"]{background:#dccff9;border-color:var(--p-lav-l)}
 .actions .btn:hover{filter:brightness(.97)}
-#skipBtn{background:#fff;border-color:#e3d6ee;color:#5a3c9b}
+.btn.pulse,.actions .btn.dd-show.pulse{border-color:#e0a33a;background:var(--amber);color:var(--amber-ink);box-shadow:0 0 0 3px #f6d48a}
+.next-row:has(#nextBtn[hidden]){display:none}
+.chooser>.dd-group:first-child{margin-top:4px}
+.learn-modes,.modes.learn-modes{grid-template-columns:1fr}
+.learn-modes .mode{flex-direction:row;text-align:left;min-height:0;padding:12px 16px 14px;gap:14px}.learn-modes .mode>span{display:flex;flex-direction:column}
+.periodic-series{grid-auto-rows:58px} /* the lanthanide/actinide cells were 37 px tall: same 58 px as the main table */
 .ot-seg{background:#f4eef9}.ot-seg button small{font-size:.72rem;font-weight:800;background:var(--p-mint);color:var(--p-mint-i);border-radius:99px;padding:1px 7px;margin-left:3px}
 .ot-tile{background:linear-gradient(180deg,#fff,#fff6e3);border-color:var(--p-sun-l);color:#6b4708}
 
@@ -406,36 +409,42 @@ details.section>summary small{color:#7a6a8a}
 
 <div class="wrap">
  <section class="intro"><img class="intro-logo" src="assets/logo-256.webp" width="96" height="96" alt="Polyatomic Posse logo: Sully the ion cluster in a cowboy hat" onerror="this.hidden=true"><div><p class="eyebrow" id="eyebrow">CHEM 1A · Green Sheet polyatomic ions</p><h1>Polyatomic Posse</h1><p class="lede">Learn every Green Sheet ion: its name, formula and charge.</p></div></section>
- <div class="howto-row"><details class="howto"><summary>How to play</summary><ul>
-  <li>Pick a game below. Every question has <b>Hint</b>, <b>Step by step</b> and <b>Show answer</b>.</li>
+ <ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Pick your class and a game</span></li><li><i>2</i><span>Type it, then <b>Check</b></span></li><li><i>3</i><span>Stuck? <b>💡 Hint</b></span></li></ol>
+ <div class="dd-help"><div id="tourSlot"></div><details class="dd-tips"><summary>More tips</summary><ul>
+  <li>Pick a game below. Every question has <b>💡 Hint</b>, <b>Step by step</b> and <b>👀 Show answer</b> (Show answer earns no XP).</li>
+  <li><b>Skip ↻</b> gives you a different question. New to the ions? Start with <b>Oxyanion Table</b>.</li>
   <li>Type formulas the easy way: <b>SO4^2-</b>, <b>SO42-</b> or <b>SO4-2</b> all become SO₄²⁻. Numbers after a letter turn into subscripts, and <b>^</b> or a + or − at the end makes the charge.</li>
   <li>Element symbols are case-sensitive: <b>Cl</b>, not CL or cl. Names are not.</li>
   <li>Decks don’t repeat an ion until you’ve seen every ion in the set.</li>
- </ul></details><div id="tourSlot"></div></div>
+ </ul></details></div>
 
  <section class="chooser" aria-label="Choose a game">
+  <h2 class="dd-group"><i>1</i>Learn</h2>
+  <div class="modes learn-modes" id="learnModes"></div>
+  <h2 class="dd-group"><i>2</i>Practice <small>· pick a game</small></h2>
   <div class="modes" id="modes"></div>
-  <div class="chips-wrap" id="setWrap"><span>Practice</span><span id="setChips" style="display:contents"></span></div>
+  <div class="chips-wrap" id="setWrap"><span>Ion set</span><span id="setChips" style="display:contents"></span></div>
+  <h2 class="dd-group"><i>3</i>Test yourself</h2>
   <button type="button" class="skill-card" id="skillCard"><img src="assets/menu/mode-skill.webp" width="56" height="56" alt="" aria-hidden="true" onerror="this.hidden=true"><span><b>Skill Check Prep</b><small>10 mixed questions on all the ions, then a study plan.</small></span><span class="go" data-icon="arrow" aria-hidden="true"></span></button>
  </section>
 
  <main class="panel" id="play">
-  <div class="play-head"><h2 class="play-title" id="playTitle">Practice</h2><button type="button" id="skipBtn" class="btn">New question <span data-icon="arrow" aria-hidden="true"></span></button></div>
+  <div class="play-head"><h2 class="play-title" id="playTitle">Practice</h2><button type="button" id="skipBtn" class="btn dd-btn-quiet">Skip ↻</button></div>
   <div class="empty" id="emptyBox"><img class="empty-mascot" src="assets/mascot/sully-idle.webp" width="96" height="96" alt="Sully, the Polyatomic Posse mascot: an ion cluster in a cowboy hat"><span data-icon="arrow" aria-hidden="true"></span> Pick a game above to get your first question.</div>
   <section id="reportBox" class="example" hidden></section>
   <div id="playArea" hidden>
    <div class="quiz-bar" id="quizBar" hidden><span></span></div>
    <div class="tags"><span class="tag" id="modeTag"></span><span class="tag" id="deckTag"></span><span class="tag quiz" id="quizTag" hidden></span></div>
    <section class="question"><div class="given" id="given" hidden></div><div class="equation" id="equation"></div><p class="prompt" id="prompt"></p></section><div class="ib-lab" id="ibLab" hidden></div><div class="ot-lab" id="otLab" hidden></div>
-   <div class="answer" id="answerRow"><input id="answer" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer"><button type="button" class="btn primary" id="checkBtn">Check</button></div>
+   <div class="answer" id="answerRow"><input id="answer" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer"><button type="button" class="btn primary dd-btn" id="checkBtn">Check</button></div>
    <p class="readback" id="readback" aria-live="polite"></p>
    <div class="choices" id="choices" hidden></div>
    <p class="typing-note" id="typingNote"></p>
    <div class="fb-row"><img class="sully-mood" src="assets/mascot/sully-idle.webp" width="64" height="64" alt="" aria-hidden="true"><div class="feedback" id="feedback" role="status" aria-live="polite" tabindex="-1"></div></div>
-   <div class="actions"><button type="button" class="btn" id="hintBtn"><span data-icon="bulb" aria-hidden="true"></span>Hint</button><button type="button" class="btn" id="guideBtn" aria-pressed="false"><span data-icon="levels" aria-hidden="true"></span>Step by step</button><button type="button" class="btn" id="solBtn"><span data-icon="eye" aria-hidden="true"></span>Show answer</button><button type="button" class="btn" id="videoBtn"><span data-icon="video" aria-hidden="true"></span>Video</button></div>
+   <div class="next-row"><button type="button" id="nextBtn" class="btn primary dd-btn" hidden>Next question <span data-icon="arrow" aria-hidden="true"></span></button></div>
+   <div class="actions"><button type="button" class="btn dd-btn-soft dd-hint" id="hintBtn"><span data-icon="bulb" aria-hidden="true"></span>Hint</button><button type="button" class="btn dd-btn-soft dd-show" id="solBtn"><span data-icon="eye" aria-hidden="true"></span>Show answer</button><button type="button" class="btn dd-btn-quiet" id="guideBtn" aria-pressed="false"><span data-icon="levels" aria-hidden="true"></span>Step by step</button><button type="button" class="btn dd-btn-quiet" id="videoBtn"><span data-icon="video" aria-hidden="true"></span>Video</button></div>
    <div class="guide" id="guide" hidden></div>
    <div class="detail" id="hintBox" hidden></div>
-   <div class="next-row"><button type="button" id="nextBtn" class="btn primary" hidden>Next question <span data-icon="arrow" aria-hidden="true"></span></button></div>
   </div>
   <p class="note-small">This game collects anonymous practice stats (no names or student IDs) to help plan new lessons.<br><span class="dd-credit" style="display:inline-block;margin-top:6px"><strong>Game design and chemistry by ItsDrDan.</strong><br>I used AI (Claude by Anthropic) to help write the code, the way I hope you'll use it: as a tool, while checking every answer and understanding the chemistry and math behind it.</span></p>
  </main>
@@ -1224,7 +1233,10 @@ function setCourse(c) {
 
 /* ---------- chooser ---------- */
 function renderChooser() {
-  $('modes').innerHTML = Object.entries(MODES).map(([k, m]) => { const s = P.mode[k]; const pct = s && s.a ? Math.round(s.c / s.a * 100) : 0; return `<button type="button" class="mode${state.mode === k && !state.quiz ? ' on' : ''}" data-mode="${k}" aria-pressed="${state.mode === k && !state.quiz}"><img class="ms-ico" src="assets/menu/mode-${k}.webp" width="56" height="56" alt="" aria-hidden="true"><b>${m.label}</b><small>${m.blurb}</small>${s && s.a ? `<span class="meter" title="${s.c} of ${s.a} right"><span style="width:${pct}%"></span></span>` : ''}</button>`; }).join('');
+  /* Learn (Oxyanion Table) → Practice (the four games) → Test yourself (Skill Check Prep): button standard 2026-12-08. Keys and ?mode= links are unchanged. */
+  const tile = ([k, m]) => { const s = P.mode[k]; const pct = s && s.a ? Math.round(s.c / s.a * 100) : 0; const words = `<b>${m.label}</b><small>${m.blurb}</small>`; return `<button type="button" class="mode${state.mode === k && !state.quiz ? ' on' : ''}" data-mode="${k}" aria-pressed="${state.mode === k && !state.quiz}"><img class="ms-ico" src="assets/menu/mode-${k}.webp" width="56" height="56" alt="" aria-hidden="true">${k === 'table' ? `<span>${words}</span>` : words}${s && s.a ? `<span class="meter" title="${s.c} of ${s.a} right"><span style="width:${pct}%"></span></span>` : ''}</button>`; };
+  $('learnModes').innerHTML = Object.entries(MODES).filter(([k]) => k === 'table').map(tile).join('');
+  $('modes').innerHTML = Object.entries(MODES).filter(([k]) => k !== 'table').map(tile).join('');
   const famMode = state.mode === 'family' || state.quiz;
   $('setWrap').hidden = !!famMode;
   $('setChips').innerHTML = GROUPS.map(([k, l]) => `<button type="button" class="chip${state.set === k ? ' on' : ''}" data-set="${k}" aria-pressed="${state.set === k}">${l} <small>${ions.filter(i => inSet(i, k)).length}</small></button>`).join('');
@@ -1271,6 +1283,7 @@ function newQuestion(focus) {
   updateReadback();
   $('feedback').className = 'feedback'; $('feedback').innerHTML = ''; sullyMood('idle');
   $('hintBox').hidden = true; $('nextBtn').hidden = true; $('solBtn').classList.remove('pulse');
+  $('checkBtn').hidden = false; $('hintBtn').hidden = false; $('solBtn').hidden = false; /* back for the new question (finishQuestion hides them) */
   $('guideBtn').hidden = !q.steps || !q.steps.length; setGuide(state.guideOn && !state.quiz);
   renderChooser(); paintIcons($('play'));
   if (focus && !isChoice && !coarse()) { try { inp.focus({ preventScroll: true }); } catch (e) {} }
@@ -1351,7 +1364,8 @@ function grade(res) {
   save(); renderStats(); checkAch();
 }
 function finishQuestion() {
-  $('answer').disabled = true; $('checkBtn').textContent = 'Next';
+  $('answer').disabled = true; $('checkBtn').textContent = 'Next'; $('checkBtn').hidden = true; /* one filled button at a time: Next question → under the explanation */
+  $('hintBtn').hidden = true; $('solBtn').hidden = true; /* nothing left to hint at; Step by step and Video stay for review */
   if (state.q.kind === 'choice') document.querySelectorAll('#choices .choice').forEach((b, i) => { b.disabled = true; if (state.q.choices[i].ok) b.classList.add('right'); });
   $('nextBtn').hidden = false;
   $('nextBtn').innerHTML = (state.quiz && state.quiz.i === state.quiz.plan.length - 1 ? 'See my results ' : 'Next question ') + ico('arrow');
@@ -1514,10 +1528,13 @@ function init() {
     steps:()=>[
       ['#course', 'Pick your class first: <b>CHEM 3A</b> or <b>CHEM 1A</b>. Each class saves its own progress.'],
       ['#sheetBtn', 'The book button opens the <b>Green Sheet</b>: every ion on one list. Look any time.'],
-      ['#modes', 'Pick a game here. New? Start with <b>Write the Formula</b> or <b>Name the Ion</b>.'],
-      ['#skillCard', '<b>Skill Check Prep</b>: 10 mixed questions, then a study plan. Try it when you feel ready.'],
+      ['.dd-tips', '<b>More tips</b>: how to type formulas and charges the easy way.'],
+      ['#learnModes', '<b>Learn</b>: new to the ions? Fill in the <b>Oxyanion Table</b> with the T43 method.'],
+      ['#modes', '<b>Practice</b>: pick a game here. <b>Write the Formula</b> and <b>Name the Ion</b> are a good start.'],
+      ['#skillCard', '<b>Test yourself</b>: <b>Skill Check Prep</b> is 10 mixed questions, then a study plan. Try it when you feel ready.'],
       ['#emptyBox', 'Your question shows up here once you pick a game above.'],
-      ['#play .actions', 'Stuck? Tap <b>Hint</b>' + ($('guideBtn') && !$('guideBtn').hidden ? ', <b>Step by step</b>,' : '') + ' or <b>Show answer</b>.'],
+      ['#play .actions', 'Stuck? Tap <b>Hint</b>' + ($('guideBtn') && !$('guideBtn').hidden ? ', <b>Step by step</b>,' : '') + ' or <b>Show answer</b>. After you check, <b>Next question →</b> shows up right under the explanation.'],
+      ['#skipBtn', 'Want a different question? Tap <b>Skip ↻</b>.'],
       ['#videoSection', '<b>Learn with Dr. Dan</b>: short videos picked for the question you are on.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length}) });
   // icons.js loads with defer; paint again once it is ready
   window.addEventListener('load', () => { paintIcons(); renderChooser(); });
@@ -1648,7 +1665,7 @@ function renderOT(focusInput) {
   const left = OT_IONS.filter(i => !T.cells[i.name].done).length, selIon = byName(T.sel);
   let html = `<div class="ot-seg" role="group" aria-label="How to fill the table"><button type="button" data-otsub="type" aria-pressed="${T.sub === 'type'}">Type it</button><button type="button" data-otsub="tiles" aria-pressed="${T.sub === 'tiles'}">Use tiles <small>easier</small></button></div>`;
   html += `<p class="ot-count">${12 - left} of 12 filled</p>`;
-  if (left && T.sub === 'type') html += `<div class="ot-type"><label for="otIn">Type the -ate ion for <b>${otPat(selIon).el}</b>:</label><div class="ot-row"><input id="otIn" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="like SO4^2-"><button type="button" class="btn primary" id="otCheck">Check</button></div></div>`;
+  if (left && T.sub === 'type') html += `<div class="ot-type"><label for="otIn">Type the -ate ion for <b>${otPat(selIon).el}</b>:</label><div class="ot-row"><input id="otIn" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="like SO4^2-"><button type="button" class="btn primary dd-btn" id="otCheck">Check</button></div></div>`;
   if (left && T.sub === 'tiles') html += `<div class="ot-tray" role="group" aria-label="Tiles">${[...new Set(T.tiles.map(t => t.key))].map(k => { const n = T.tiles.filter(t => !t.used && t.key === k).length; return n ? `<button type="button" class="ot-tile${T.tsel === k ? ' on' : ''}" data-ott="${k}" draggable="true" aria-pressed="${T.tsel === k}" aria-label="${otTileLabel(k)}, ${n} left">${otTileHTML(k)}<span class="ot-n" aria-hidden="true">×${n}</span></button>` : ''; }).join('')}</div>`;
   sullyMood(SULLY_MOOD[T.fbKind] || 'idle');
   html += T.fb ? sullyRow(`<div class="ot-fb ${T.fbKind}" role="status" aria-live="polite">${T.fb}</div>`) : `<div class="ot-fb ${T.fbKind}" role="status" aria-live="polite">${T.fb}</div>`;
@@ -1676,7 +1693,7 @@ function otFinish() {
   const bonus = T.sub === 'type' ? 10 : 5; P.xp += bonus;
   if (T.sub === 'tiles') otLog('Oxyanion Table · tiles', T.mistakes === 0, T.mistakes ? 'tile-misplaced' : '', 'table.tiles');
   T.fbKind = 'good'; T.fb = `<b>Table complete!</b> <span class="xp-pop">+${bonus} XP</span> ${T.firstTry} of 12 right on the first try.${T.sub === 'tiles' ? ' Next, try <b>Type it</b>.' : ''}<div class="sol">${tip(OT_RECAP)}</div>`;
-  $('nextBtn').hidden = false; $('nextBtn').innerHTML = 'New table ' + ico('arrow');
+  $('nextBtn').hidden = false; $('nextBtn').innerHTML = 'New table ' + ico('arrow'); $('hintBtn').hidden = true; $('solBtn').hidden = true;
 }
 function otCheckTyped() {
   const q = state.q, T = q.ot, inp = $('otIn'); if (!inp || state.done) return;
@@ -1702,11 +1719,11 @@ const _otNew = newQuestion;
 newQuestion = function (focus) {
   _otNew(focus);
   const q = state.q, box = $('otLab');
-  $('equation').hidden = false; $('skipBtn').innerHTML = 'New question ' + ico('arrow');
+  $('equation').hidden = false; $('skipBtn').textContent = 'Skip ↻';
   if (!q || q.mode !== 'table') { if (box) { box.hidden = true; box.innerHTML = ''; } return; }
   state.logged = true; /* the table logs each cell itself */
   $('answerRow').hidden = true; $('readback').hidden = true; $('typingNote').innerHTML = ''; $('given').hidden = true;
-  $('equation').hidden = true; $('skipBtn').innerHTML = 'New table ' + ico('arrow');
+  $('equation').hidden = true; $('skipBtn').textContent = 'New table ↻';
   renderOT(focus);
 };
 const _otSol = showSolution;
