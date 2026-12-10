@@ -684,7 +684,7 @@ const ions = [
         name: "hydrogenphosphate",
         html: "HPO<sub>4</sub><sup>2−</sup>",
         formulas: ["HPO4^2-"],
-        names: ["hydrogenphosphate", "hydrogen phosphate", "monohydrogen phosphate", "monohydrogenphosphate"],
+        names: ["hydrogenphosphate", "hydrogen phosphate", "monohydrogen phosphate", "monohydrogenphosphate", "biphosphate"],
         group: "rules"
       },
       {
@@ -864,7 +864,7 @@ const COMMON_TIP = {
   thiosulfate: '“Thio” swaps one O of sulfate for S: SO₄²⁻ → S₂O₃²⁻. Same charge.'
 };
 const PROF_RULES = 'Professor Tip: learn the -ate ion and build the rest. per-…-ate = one more O. -ite = one less O. hypo-…-ite = two less O. The charge stays the same.';
-const PROF_H = 'Professor Tip: each H⁺ you add makes the ion one less negative. PO₄³⁻ → HPO₄²⁻ → H₂PO₄⁻.';
+const PROF_H = 'Professor Tip: each H⁺ you add makes the ion one less negative. PO₄³⁻ → HPO₄²⁻ → H₂PO₄⁻. One H also has an older bi- name: hydrogen carbonate = bicarbonate, hydrogen phosphate = biphosphate.';
 const tip = t => `<span class="tip"><b>${t.startsWith('Professor Tip') ? 'Professor Tip:' : ''}</b>${t.replace(/^Professor Tip:/, '')}</span>`;
 function centralOf(ion) { const m = baseOf(ion).match(/^H?\d*([A-Z][a-z]?)/); return m ? m[1] : ''; }
 function ionTip(ion) {
@@ -900,7 +900,7 @@ function familyPairs(F) {
 const SLIP_MSG = {
   'ite-ate-swap': '-ate has one MORE oxygen than -ite (sulfate SO₄²⁻, sulfite SO₃²⁻).',
   'per-hypo-mixup': 'per-…-ate has the MOST oxygens (one more than -ate). hypo-…-ite has the FEWEST (one less than -ite).',
-  'hydrogen-prefix': '“Hydrogen” puts one H in front, and the charge becomes one less negative: CO₃²⁻ → HCO₃⁻. “Dihydrogen” = 2 H.',
+  'hydrogen-prefix': '“Hydrogen” puts one H in front, and the charge becomes one less negative: CO₃²⁻ → HCO₃⁻. “Dihydrogen” = 2 H. (The older name uses bi- for one H: hydrogen carbonate = bicarbonate.)',
   'ammonium-charge': 'Ammonium is positive: NH₄⁺. It and hydronium H₃O⁺ (and mercury(I) Hg₂²⁺) are the positive ions on the Green Sheet.',
   'charge-sign': 'Right size, wrong sign.',
   'charge-magnitude': 'The size of the charge is off.',
@@ -958,7 +958,7 @@ function gradeFormula(raw, ion) {
 }
 function gradeName(raw, ion) {
   const k = nameKey(raw);
-  if (isNameCorrect(raw, ion)) return { ok: true, note: /sulph/i.test(raw) ? 'We spell it “sulf-” in this class, but “sulph-” is the British spelling, so it counts.' : /mercurous/i.test(raw) ? '“Mercurous” is the older name, so it counts. In this class we write <b>mercury(I)</b>.' : /monohydrogen/i.test(raw) ? '“Monohydrogen phosphate” is another name for it, so it counts. In this class we write <b>hydrogen phosphate</b>.' : '' }; /* older or alternate names accepted with a note (Dr. Dan, 2026-11-14) */
+  if (isNameCorrect(raw, ion)) return { ok: true, note: /sulph/i.test(raw) ? 'We spell it “sulf-” in this class, but “sulph-” is the British spelling, so it counts.' : /mercurous/i.test(raw) ? '“Mercurous” is the older name, so it counts. In this class we write <b>mercury(I)</b>.' : /monohydrogen/i.test(raw) ? '“Monohydrogen phosphate” is another name for it, so it counts. In this class we write <b>hydrogen phosphate</b>.' : /^\s*bi/i.test(raw) ? `“${biName(ion) || 'bi-'}” is the older bi- name (bi- = one H), so it counts. The Green Sheet writes <b>${ion.name}</b>.` : '' }; /* older or alternate names accepted with a note (Dr. Dan, 2026-11-14) */
   const other = NAME_IDX[k];
   if (other && other !== ion) {
     const fs = famSlip(ion, other);
@@ -991,7 +991,8 @@ function nameChoices(ion, n = 3) {
   while (pool.length < n - 1) { const x = pick(ions); if (x !== ion && !pool.includes(x)) pool.push(x); }
   return shuffle([ion, ...pool]).map(x => ({ html: x.name, ok: x === ion, why: x === ion ? '' : `${x.name} is ${chemHTML(x)}.` }));
 }
-const noteFor = ion => (ion.displayNoteHtml ? ' ' + ion.displayNoteHtml + '.' : '');
+const biName = ion => ion.names.find(n => /^bi/.test(n)); /* older bi- name for a one-H ion (accepted; Dr. Dan ruling 2026-12-09) */
+const noteFor = ion => (ion.displayNoteHtml ? ' ' + ion.displayNoteHtml + '.' : '') + (biName(ion) ? ` The older name is <b>${biName(ion)}</b> (bi- = one H), and it counts too.` : '');
 function qName2Formula(ion) {
   return {
     mode: 'n2f', kind: 'formula', ion, eq: ion.name, eqName: true,
@@ -1279,7 +1280,7 @@ function newQuestion(focus) {
   inp.placeholder = q.kind === 'formula' ? 'like SO4^2-' : 'type the name';
   inp.setAttribute('aria-label', q.kind === 'formula' ? 'Formula with charge' : 'Ion name');
   if (isChoice) $('choices').innerHTML = q.choices.map((c, i) => `<button type="button" class="choice" data-choice="${i}">${c.html}</button>`).join('');
-  $('typingNote').innerHTML = q.kind === 'formula' ? 'Smart typing: <code>SO4^2-</code>, <code>SO42-</code> or <code>SO4-2</code> → SO₄²⁻. Symbols are case-sensitive (Cl, not CL).' : q.kind === 'name' ? 'Capitals don’t matter. “hydrogen phosphate” or “hydrogenphosphate” both work.' : '';
+  $('typingNote').innerHTML = q.kind === 'formula' ? 'Smart typing: <code>SO4^2-</code>, <code>SO42-</code> or <code>SO4-2</code> → SO₄²⁻. Symbols are case-sensitive (Cl, not CL).' : q.kind === 'name' ? 'Capitals don’t matter. “hydrogen phosphate”, “hydrogenphosphate” or the older “biphosphate” all work.' : '';
   updateReadback();
   $('feedback').className = 'feedback'; $('feedback').innerHTML = ''; sullyMood('idle');
   $('hintBox').hidden = true; $('nextBtn').hidden = true; $('solBtn').classList.remove('pulse');
@@ -1470,7 +1471,7 @@ function renderSheet() {
    <div class="sheet wide"><h3>Oxyanions</h3>${otKeyHTML()}<div class="ox-table">${OT_COLS.map(g => `<div class="grp">${g}</div>`).join('')}${ox.map((n, i) => (n ? `<div class="t43-${T43[otPat(byName(n)).el]}">${n}<b>${chemHTML(byName(n))}</b></div>` : `<div class="blank">${OT_GHOST[i]}</div>`)).join('')}</div></div>
    <div class="sheet"><h3>Other common polyatomic ions</h3><table>${ions.filter(i => i.group === 'common').map(row).join('')}</table></div>
    <div class="sheet"><h3>Naming-rule examples</h3><table>${ions.filter(i => i.group === 'rules').map(row).join('')}</table>
-    <p style="font-size:.92rem;margin:8px 0 0">per-…-ate: one more O · -ite: one less O · hypo-…-ite: two less O · thio-: swap an O for S · hydrogen-: add H⁺ (one less negative)</p></div>
+    <p style="font-size:.92rem;margin:8px 0 0">per-…-ate: one more O · -ite: one less O · hypo-…-ite: two less O · thio-: swap an O for S · hydrogen-: add H⁺ (one less negative; the older name uses bi-, e.g., bicarbonate)</p></div>
    <div class="sheet wide"><h3>Also on the solubility table</h3><table>${ions.filter(i => i.group === 'solubility').map(row).join('')}</table></div></div>`;
 }
 
