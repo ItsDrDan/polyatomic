@@ -318,6 +318,7 @@ input.ce-src{display:none!important}
 <!-- Canvas: grow the iframe to fit the game (no inner scrollbar). Idea: Rob Gilley -->
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/methods.v1.js" defer></script><!-- "How we solve it in class" cards (ddMethod) -->
 <style>
 /* ===== Polyatomic Posse theme: warm "sunset ranch" pastels (loads after the shared brand sheet) ===== */
 :root{--accent:#6a4fd8;--accent-d:#553cc0;--accent-soft:#f1edff;
@@ -1353,14 +1354,14 @@ function grade(res) {
     P.xp += xp; P.correct++;
     if (onSheet(q.ion) && first && !state.helped && (q.mode === 'n2f' || q.mode === 'f2n' || q.mode === 'charge')) P.right[q.ion.name] = 1;
     const m = MEMBER.get(q.ion); if (m && m.h) P.hRight = (P.hRight || 0) + 1;
-    setFeedback('good', `<b>${pick(['Correct!', 'Nice work!', 'You got it!', 'Exactly right!', 'Ion-credible!'])}</b> <span class="xp-pop">+${xp} XP</span>${res.note ? ' ' + res.note : ''}<div class="sol">${q.solution}</div>`);
+    setFeedback('good', `<b>${pick(['Correct!', 'Nice work!', 'You got it!', 'Exactly right!', 'Ion-credible!'])}</b> <span class="xp-pop">+${xp} XP</span>${res.note ? ' ' + res.note : ''}<div class="sol">${q.solution}</div>`, methodCard(q));
     finishQuestion();
   } else {
     if (first) P.streak = 0;
-    let msg = `<b>Not quite.</b>${partsHTML(res)} ${res.note || 'Check it and try again.'}`;
-    if (state.quiz) { msg += `<div class="sol">Answer: <b>${q.answer}</b>. ${q.solution}</div>`; state.done = true; finishQuestion(); }
+    let msg = `<b>Not quite.</b>${partsHTML(res)} ${res.note || 'Check it and try again.'}`, tail = '';
+    if (state.quiz) { msg += `<div class="sol">Answer: <b>${q.answer}</b>. ${q.solution}</div>`; tail = methodCard(q); state.done = true; finishQuestion(); }
     else if (state.tries >= 2) { msg += '<br>Stuck? Try <b>Step by step</b> or <b>Show answer</b>.'; $('solBtn').classList.add('pulse'); }
-    setFeedback('bad', msg);
+    setFeedback('bad', msg, tail);
   }
   save(); renderStats(); checkAch();
 }
@@ -1372,12 +1373,25 @@ function finishQuestion() {
   $('nextBtn').innerHTML = (state.quiz && state.quiz.i === state.quiz.plan.length - 1 ? 'See my results ' : 'Next question ') + ico('arrow');
   if (!coarse()) { try { $('nextBtn').focus({ preventScroll: true }); } catch (e) {} }
 }
-function setFeedback(kind, html) { const f = $('feedback'); f.className = 'feedback ' + kind; f.innerHTML = mfDisp(html); sullyMood(SULLY_MOOD[kind] || 'idle'); }
+function setFeedback(kind, html, tail) { const f = $('feedback'); f.className = 'feedback ' + kind; f.innerHTML = mfDisp(html) + (tail || ''); sullyMood(SULLY_MOOD[kind] || 'idle'); }
+/* "How we solve it in class" card (shared games/brand/methods.v1.js), picked from the ion: T43 for the -ate ions, the family rules for
+   per-/-ite/hypo-/hydrogen ions and Ion Families, the memorize list for the miscellaneous ions. Shown only with the answer, outside mfDisp. */
+const MISC_IONS = new Set(['acetate', 'hydroxide', 'peroxide', 'cyanide', 'oxalate', 'ammonium', 'chromate', 'dichromate', 'permanganate']);
+function methodId(q) {
+  if (!q) return ''; if (q.mode === 'family') return 'name.oxyFamily';
+  const i = q.ion; if (!i) return ''; const n = String(i.name || '');
+  if (i.group === 'oxyanions') return 'name.t43';
+  if (MISC_IONS.has(n)) return 'name.miscIons';
+  if (/^thio/.test(n)) return '';
+  if (i.group === 'rules' || i.group === 'solubility' || MEMBER.get(i)) return 'name.oxyFamily';
+  return '';
+}
+function methodCard(q) { const id = methodId(q); return id && window.ddMethod ? ddMethod.html(id) : ''; }
 function showSolution() {
   const q = state.q; if (!q || state.done) return;
   if (!state.logged) { ddLog(false, 'gave-up'); P.tried++; bump(q.mode, false); P.streak = 0; if (state.quiz) state.quiz.results.push({ mode: q.mode, ion: q.ion, ok: false, slip: 'gave-up' }); }
   state.done = true; state.helped = true; save(); renderStats();
-  setFeedback('info', `<b>Answer: ${q.answer}</b><div class="sol">${q.solution}</div>`); finishQuestion();
+  setFeedback('info', `<b>Answer: ${q.answer}</b><div class="sol">${q.solution}</div>`, methodCard(q)); finishQuestion();
 }
 function scrollToQuestion() {
   const el = $('play');
@@ -1534,7 +1548,7 @@ function init() {
       ['#modes', '<b>Practice</b>: pick a game here. <b>Write the Formula</b> and <b>Name the Ion</b> are a good start.'],
       ['#skillCard', '<b>Test yourself</b>: <b>Skill Check Prep</b> is 10 mixed questions, then a study plan. Try it when you feel ready.'],
       ['#emptyBox', 'Your question shows up here once you pick a game above.'],
-      ['#play .actions', 'Stuck? Tap <b>Hint</b>' + ($('guideBtn') && !$('guideBtn').hidden ? ', <b>Step by step</b>,' : '') + ' or <b>Show answer</b>. After you check, <b>Next question →</b> shows up right under the explanation.'],
+      ['#play .actions', 'Stuck? Tap <b>Hint</b>' + ($('guideBtn') && !$('guideBtn').hidden ? ', <b>Step by step</b>,' : '') + ' or <b>Show answer</b>. Under the answer, <b>📋 How we solve it in class</b> lists the steps the way Dr. Dan does them in class. After you check, <b>Next question →</b> shows up right under the explanation.'],
       ['#skipBtn', 'Want a different question? Tap <b>Skip ↻</b>.'],
       ['#videoSection', '<b>Learn with Dr. Dan</b>: short videos picked for the question you are on.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length}) });
   // icons.js loads with defer; paint again once it is ready
