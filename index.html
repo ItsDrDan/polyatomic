@@ -952,6 +952,7 @@ const SLIP_MSG = {
   'charge-magnitude': 'The size of the charge is off.',
   'missing-subscript': 'A subscript is missing. Count the atoms of each element.',
   'wrong-subscript': 'The elements are right, but a subscript is off. Count the atoms again.',
+  'atom-order': 'Right atoms, in a different order.',
   'symbol-case': 'Element symbols are case-sensitive: the first letter is a capital, the second is lowercase (Cl, Mn, Hg). O and N are capitals.',
   'no-charge': 'Polyatomic ions always carry a charge. Add it at the end, like SO4^2-.',
   'thio-prefix': '“Thio-” swaps one O for an S (sulfate SO₄²⁻ → thiosulfate S₂O₃²⁻).',
@@ -976,6 +977,8 @@ function baseSlip(base, ion) {
     return [fs || 'other', `<span class="chem">${baseHTML(base)}</span> is the formula part of <b>${other.name}</b>.`];
   }
   const u = atomList(base), w = atomList(bases[0]);
+  const tally = l => l.map(x => x[0] + x[1]).sort().join(',');
+  if (u.length > 1 && tally(u) === tally(w) && u.some((x, i) => x[0] !== w[i][0])) return ['atom-order', `The Green Sheet writes it <span class="chem">${baseHTML(bases[0])}</span>.`];
   if (u.length === w.length && u.every((x, i) => x[0] === w[i][0])) {
     if (u.some((x, i) => !x[2] && w[i][1] > 1)) return ['missing-subscript', ''];
     return ['wrong-subscript', ''];
